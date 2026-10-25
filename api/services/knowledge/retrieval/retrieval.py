@@ -59,6 +59,8 @@ class RetrievalRepository(Protocol):
 
     def list_metadata_field_names(self, *, tenant_id: str, dataset_ids: Sequence[str]) -> list[str]: ...
 
+    def list_metadata_fields(self, *, tenant_id: str, dataset_ids: Sequence[str]) -> list[dict[str, str]]: ...
+
     def filter_document_ids(
         self,
         *,

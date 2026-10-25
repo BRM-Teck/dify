@@ -160,6 +160,18 @@ class SQLAlchemyRetrievalRepository:
                 )
             )
 
+    def list_metadata_fields(self, *, tenant_id: str, dataset_ids: Sequence[str]) -> list[dict[str, str]]:
+        if not dataset_ids:
+            return []
+        with self._sessions() as session:
+            rows = session.execute(
+                select(DatasetMetadata.name, DatasetMetadata.type).where(
+                    DatasetMetadata.tenant_id == tenant_id,
+                    DatasetMetadata.dataset_id.in_(tuple(dataset_ids)),
+                )
+            ).all()
+        return [{"name": name, "type": field_type} for name, field_type in rows]
+
     def filter_document_ids(
         self,
         *,

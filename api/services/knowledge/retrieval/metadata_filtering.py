@@ -147,12 +147,13 @@ class MetadataFilterPlanner:
         repository. Postconditions: return only filters for known fields plus measured usage; provider, parsing, or
         result-shape failures are logged and return ``None`` without publishing a partial filter.
         """
-        fields = self._repository.list_metadata_field_names(tenant_id=tenant_id, dataset_ids=dataset_ids)
+        metadata_field_info = self._repository.list_metadata_fields(tenant_id=tenant_id, dataset_ids=dataset_ids)
+        fields = [field["name"] for field in metadata_field_info]
         model_instance, model_config = self._fetch_model_config(tenant_id, model, user_id=user_id)
         prompt_messages, stop = self._prompt(
             model_config=model_config,
             mode=model_config.mode,
-            metadata_fields=fields,
+            metadata_fields=metadata_field_info,
             query=query,
         )
         usage = LLMUsage.empty_usage()
@@ -231,7 +232,7 @@ class MetadataFilterPlanner:
 
     @staticmethod
     def _prompt(
-        *, model_config: RoutingModelConfig, mode: str, metadata_fields: list[str], query: str
+        *, model_config: RoutingModelConfig, mode: str, metadata_fields: list[dict[str, str]], query: str
     ) -> tuple[list[PromptMessage], list[str]]:
         try:
             model_mode = ModelMode(mode)

@@ -80,6 +80,10 @@ class EmptyRetrievalRepository:
         del tenant_id, dataset_ids
         return []
 
+    def list_metadata_fields(self, *, tenant_id: str, dataset_ids: Sequence[str]) -> list[dict[str, str]]:
+        del tenant_id, dataset_ids
+        return []
+
     def filter_document_ids(
         self,
         *,
