@@ -1,0 +1,40 @@
+# Local override: bind-mount hand-patched files over the released
+# langgenius/dify-api image so edits on the host take effect on container
+# restart, without touching the auto-generated docker-compose.yaml.
+#
+# Currently overrides the automatic metadata-filter fix (time-typed fields,
+# not fixed upstream as of 1.20.0) in:
+#   api/core/rag/retrieval/dataset_retrieval.py
+#   api/core/rag/retrieval/template_prompts.py
+# The llm_node.py structured-output patch was dropped in 1.20.0: fixed
+# upstream by langgenius/dify#44962 (released in 1.19.0).
+x-metadata-filter-fix-volumes: &metadata-filter-fix-volumes
+  volumes:
+    - ../api/core/rag/retrieval/dataset_retrieval.py:/app/api/core/rag/retrieval/dataset_retrieval.py:ro
+    - ../api/core/rag/retrieval/template_prompts.py:/app/api/core/rag/retrieval/template_prompts.py:ro
+
+services:
+  api:
+    <<: *metadata-filter-fix-volumes
+  api_websocket:
+    <<: *metadata-filter-fix-volumes
+  worker:
+    <<: *metadata-filter-fix-volumes
+  worker_beat:
+    <<: *metadata-filter-fix-volumes
+
+  # TEMPORARY (2026-09-04): third-party signature verification
+  # (THIRD_PARTY_SIGNATURE_*) rejects our self-signed packages even though
+  # `dify signature verify` accepts them locally; root cause in the daemon not
+  # identified. Verification fully disabled until then.
+  plugin_daemon:
+    environment:
+      FORCE_VERIFYING_SIGNATURE: false
+      THIRD_PARTY_SIGNATURE_VERIFICATION_ENABLED: true
+      THIRD_PARTY_SIGNATURE_VERIFICATION_PUBLIC_KEYS: /app/storage/public_keys/jp_sft_key.public.pem,/app/storage/public_keys/jp_sft_key.pkix.public.pem
+
+  # Upstream moved Weaviate to 1.39.x (1.39.13 in 1.20.0). Stay on 1.27.0: the
+  # Python client is unchanged (weaviate-client 4.22.0) and the volume has no
+  # backup module to cover a twelve-minor-version jump.
+  weaviate:
+    image: semitechnologies/weaviate:1.27.0
