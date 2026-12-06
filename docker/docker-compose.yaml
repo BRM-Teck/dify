@@ -530,6 +530,9 @@ services:
     volumes:
       # Mount the storage directory to the container, for storing user files.
       - ./volumes/app/storage:/app/api/storage
+      # - ./graph_engine.py:/app/api/core/workflow/graph_engine/graph_engine.py
+      # - ./iteration_node.py:/app/api/core/workflow/nodes/iteration/iteration_node.py
+      # - ./wraps.py:/app/api/controllers/inner_api/plugin/wraps.py
     networks:
       - ssrf_proxy_network
       - default
@@ -557,6 +560,9 @@ services:
     volumes:
       # Mount the storage directory to the container, for storing user files.
       - ./volumes/app/storage:/app/api/storage
+      # - ./graph_engine.py:/app/api/core/workflow/graph_engine/graph_engine.py
+      # - ./iteration_node.py:/app/api/core/workflow/nodes/iteration/iteration_node.py
+      # - ./wraps.py:/app/api/controllers/inner_api/plugin/wraps.py
     networks:
       - ssrf_proxy_network
       - default
