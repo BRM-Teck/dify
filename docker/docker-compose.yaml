@@ -995,6 +995,21 @@ services:
     restart: always
     volumes:
       - ./volumes/unstructured:/app/data
+  
+  # Ollama
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ./volumes/ollama:/root/.ollama
+    pull_policy: always
+    tty: true
+    restart: always
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - ssrf_proxy_network
+      - default
 
 networks:
   # create a network between sandbox, api and ssrf_proxy, and can not access outside.
